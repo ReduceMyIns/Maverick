@@ -13,7 +13,7 @@ throttle to go, and follow the talking coach from take-off to landing.
 ## Put it on the tablet
 
 1. On the tablet, use the grown-up profile and open
-   [the latest version](https://github.com/ReduceMyIns/Maverick/releases/latest/download/maverick.apk).
+   [the latest version](https://github.com/ReduceMyIns/Maverick/raw/HEAD/tablet/maverick.apk).
    While this repository is private you must be signed in to GitHub in that browser.
 2. Tap the downloaded file. If asked, allow the browser to install apps.
 3. To update later, press and hold *Grown-ups* in the game, then tap *Get latest version*. Stars are kept.
@@ -42,7 +42,7 @@ Then check that the robot pilots can still land: `node --test tests/*.test.js`
 
 1. Raise the number in `web/js/version.js` (the tablet refuses to install an older one).
 2. Run `scripts/build-apk.sh` (its first lines say what it needs). Always use the same signing key.
-3. Attach `dist/maverick.apk` to a new GitHub release.
+3. Commit the new `tablet/maverick.apk`. The *Get latest version* button downloads it from the default branch.
 
 Tilt comes from gravity (the accelerometer), because Fire Kids tablets have no gyroscope.
 3D drawing by [three.js](https://threejs.org) (MIT). Fonts: Bungee and Lexend (SIL Open Font License).

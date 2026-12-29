@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Shows the game (the files in /web) full screen and gives it tilt, a voice and the update button. */
 public class MainActivity extends Activity implements SensorEventListener {
     private static final String HOST = "appassets.androidplatform.net"; // reserved for apps, never on the internet
-    private static final String LATEST = "https://github.com/ReduceMyIns/Maverick/releases/latest/download/maverick.apk";
+    private static final String LATEST = "https://github.com/ReduceMyIns/Maverick/raw/HEAD/tablet/maverick.apk";
 
     private WebView web;
     private SensorManager sensors;
