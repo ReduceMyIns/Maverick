@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maverick's Flight School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12161b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="panel" class="layer" hidden></canvas>
+<canvas id="live" class="layer" hidden></canvas>
+
+<div id="loading"><h1>Maverick's Flight School</h1><p>Rolling out the planes...</p></div>
+
+<main id="menu" class="layer" hidden>
+  <h1><span>Maverick's</span> <span>Flight School</span></h1>
+  <div id="levels" role="group" aria-label="How hard"></div>
+  <button id="grown" aria-label="Grown-ups: press and hold"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm9 5.2v-3.4l-2.5-.5-.7-1.7 1.4-2.1-2.4-2.4-2.1 1.4-1.7-.7L12.5 1.8H9.5L9 4.3l-1.7.7L5.2 3.6 2.8 6l1.4 2.1-.7 1.7L1 10.3v3.4l2.5.5.7 1.7L2.8 18l2.4 2.4L7.3 19l1.7.7.5 2.5h3.4l.5-2.5 1.7-.7 2.1 1.4L19.6 18l-1.4-2.1.7-1.7z"/></svg><span>Grown-ups<br>hold</span></button>
+  <div id="missions"></div>
+  <div id="planes" role="group" aria-label="Pick a plane"></div>
+</main>
+
+<div id="hud" class="layer" hidden>
+  <div id="coach"><div id="pose"></div><p id="say"></p></div>
+  <div id="left">
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="roll" hidden><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 5.8l2.8.8A5 5 0 1 0 12 7v3L6.5 5.5 12 1z"/></svg><span>Roll</span></button>
+    <button id="flaps" hidden><svg viewBox="0 0 24 24"><path d="M2 9c4-3 9-2 12 0l-1 3C9 11 5 11 2 12zM14.5 10l7 7-2 2-6.5-6.5z"/></svg><span>Flaps</span></button>
+    <button id="gear" hidden><svg viewBox="0 0 24 24"><path d="M10.7 2h2.6v7h-2.6z"/><path d="M12 9a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></svg><span>Wheels</span></button>
+    <button id="cam"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg><span id="camLabel">Outside</span></button>
+  </div>
+  <div id="throttle" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="track"><i id="fill"></i><i id="mark"></i></div><div id="lever"><b></b></div>
+    <svg class="fast" viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><span>Throttle</span>
+  </div>
+  <canvas id="map" width="220" height="220"></canvas>
+  <div id="gauges"><div><b id="kt">0</b><span>speed</span></div><div><b id="ft">0</b><span>height</span></div></div>
+  <div id="stick" hidden><i></i></div>
+  <div id="arrow" hidden><svg viewBox="0 0 24 24"><path d="M4 9h9V3l9 9-9 9v-6H4z"/></svg></div>
+  <div id="score"></div>
+</div>
+
+<div id="hold" class="layer sheet" hidden><div class="card"><div id="holdPose"></div><h2>Hold it like a steering wheel</h2><p id="count">3</p></div></div>
+<div id="paused" class="layer sheet" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="big go" id="resume">Keep flying</button><button class="big" id="recenter">Fix the tilt</button><button class="big" id="restart">Start again</button><button class="big" id="quit">Pick a plane</button></div></div></div>
+<div id="result" class="layer sheet" hidden><div class="card"><h2 id="rTitle"></h2><div id="rStars"></div><p id="rText"></p><div class="row"><button class="big go" id="again">Fly again</button><button class="big" id="home">Pick a plane</button></div></div></div>
+<div id="settings" class="layer sheet" hidden><div class="card wide"><h2>For grown-ups</h2><div id="opts"></div><div class="row"><button class="big go" id="closeSet">Done</button><button class="big" id="update">Get latest version</button><button class="big" id="wipe">Clear stars</button></div><p class="small" id="ver"></p></div></div>
+<div id="turn" class="layer sheet"><div class="card"><h2>Turn the tablet sideways</h2></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/version.js"></script>
+<script src="js/planes.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/models.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
