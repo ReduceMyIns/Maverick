@@ -50,7 +50,7 @@
   const starRow = n => '<div class="stars">' + [1, 2, 3].map(i => STAR.replace('<svg', `<svg class="${i <= n ? 'on' : ''}"`)).join('') + '</div>';
   function buildMenu() {
     $('missions').innerHTML = MISSIONS.map(m => `<button data-m="${m.id}">${m.i}<span>${m.t}</span></button>`).join('');
-    $('missions').querySelectorAll('button').forEach(b => b.onclick = () => { audio.start(); audio.play('tap'); input.ask(); startFlight(b.dataset.m); });
+    $('missions').querySelectorAll('button').forEach(b => b.onclick = () => { audio.start(); audio.play('tap'); input.ask(); fillScreen(); startFlight(b.dataset.m); });
     drawChoices();
   }
   function drawChoices() {
@@ -60,6 +60,17 @@
     $('levels').querySelectorAll('button').forEach(b => b.onclick = () => { audio.start(); audio.play('tap'); S.level = b.dataset.l; save(); drawChoices(); audio.speak({ cadet: 'Cadet. The co-pilot helps you.', pilot: 'Pilot. You do more of the flying.', ace: 'Ace! It is bumpy, and you do it all.' }[S.level], true); });
   }
   const show = (...ids) => ['menu', 'hud', 'hold', 'paused', 'result', 'settings', 'panel', 'live'].forEach(i => { $(i).hidden = !ids.includes(i); });
+  // ---- in a web browser: full screen, no flipping over, and the screen stays lit ----
+  const touch = matchMedia('(pointer: coarse)').matches; let awake = null;
+  function fillScreen() {
+    if (N || !touch) return; const e = document.documentElement, go = e.requestFullscreen || e.webkitRequestFullscreen;
+    const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) { /* not offered here */ } };
+    if (!go || document.fullscreenElement) { lock(); return; }
+    try { const p = go.call(e, { navigationUI: 'hide' }); p && p.then ? p.then(lock, () => {}) : lock(); } catch (x) { /* play in the window */ }
+  }
+  function stayAwake() { if (N || awake || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(w => { awake = w; w.addEventListener('release', () => { awake = null; }); }).catch(() => {}); }
+  if (!N && 'serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
   function toMenu() { mode = 'menu'; sim = coach = null; audio.engine(null, false); audio.hush(); N && N.lock && N.lock(false); show('menu'); drawChoices(); for (const id in planes) planes[id].visible = false; cam.clearViewOffset(); }
 
   // ---- begin a flight ----
@@ -72,7 +83,7 @@
     if (S.stick || !input.hasTilt) { input.calibrate(); fly(); return; }
     mode = 'hold'; holdT = 3.2; applyView(); $('hold').hidden = false; $('hud').hidden = true; $('holdPose').innerHTML = '<div class="tab"></div>'; audio.speak('Hold the tablet like a steering wheel.', true);
   }
-  function fly() { mode = 'fly'; applyView(); $('hold').hidden = true; $('stick').hidden = !input.usingStick; $('gauges').hidden = $('map').hidden = S.view === 'in'; }
+  function fly() { stayAwake(); mode = 'fly'; applyView(); $('hold').hidden = true; $('stick').hidden = !input.usingStick; $('gauges').hidden = $('map').hidden = S.view === 'in'; }
   function applyView() {
     show('hud', ...(S.view === 'in' ? ['panel', 'live'] : [])); if (mode === 'hold') $('hold').hidden = false;
     $('camLabel').textContent = S.view === 'in' ? 'Outside' : 'Cockpit'; $('gauges').hidden = $('map').hidden = S.view === 'in';
@@ -142,7 +153,7 @@
     addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); document.addEventListener('contextmenu', e => e.preventDefault());
   }
   function pause() { if (mode !== 'fly' && mode !== 'hold') { audio.pause(true); return; } mode = 'paused'; $('hold').hidden = true; $('paused').hidden = false; audio.pause(true); }
-  function resume() { $('paused').hidden = true; audio.pause(false); mode = 'fly'; $('hud').hidden = false; $('stick').hidden = !input.usingStick; }
+  function resume() { stayAwake(); fillScreen(); $('paused').hidden = true; audio.pause(false); mode = 'fly'; $('hud').hidden = false; $('stick').hidden = !input.usingStick; }
   FS.back = () => { if (mode === 'fly' || mode === 'hold') pause(); else if (mode === 'menu') { if ($('settings').hidden) return false; show('menu'); } else toMenu(); return true; };
   FS.appPaused = pause; FS.appResumed = () => { if (mode !== 'paused') audio.pause(false); };
 
