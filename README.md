@@ -18,6 +18,13 @@ throttle to go, and follow the talking coach from take-off to landing.
 2. Tap the downloaded file. If asked, allow the browser to install apps.
 3. To update later, press and hold *Grown-ups* in the game, then tap *Get latest version*. Stars are kept.
 
+## Play it in a browser
+
+Once GitHub Pages is on, the game is at https://reducemyins.github.io/Maverick/. It works on
+phones, tablets and computers, keeps working offline after the first visit, and picks up new
+versions by itself. To turn it on, the repository must be public (or on a paid GitHub plan), then:
+Settings, Pages, Deploy from a branch, `main`, `/ (root)`, Save.
+
 ## Try it on a computer
 
 Run `python3 -m http.server --directory web` and open http://localhost:8000.
